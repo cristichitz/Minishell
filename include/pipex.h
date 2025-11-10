@@ -1,0 +1,60 @@
+/* ************************************************************************** */
+/*                                                                            */
+/*                                                        :::      ::::::::   */
+/*   pipex.h                                            :+:      :+:    :+:   */
+/*                                                    +:+ +:+         +:+     */
+/*   By: vinguyen <vinguyen@student.hive.fi>        +#+  +:+       +#+        */
+/*                                                +#+#+#+#+#+   +#+           */
+/*   Created: 2025/06/27 19:07:22 by cdohanic          #+#    #+#             */
+/*   Updated: 2025/10/25 18:43:20 by vinguyen         ###   ########.fr       */
+/*                                                                            */
+/* ************************************************************************** */
+
+#ifndef PIPEX_H
+# define PIPEX_H
+
+# include "structs.h"
+
+typedef struct s_object
+{
+	int			pipefd[2];
+	int			prev_pipe_in;
+	int			last_child_pid;
+	pid_t		pid;
+	int			infile_fd;
+	int			outfile_fd;
+	int			num_commands;
+}	t_object;
+
+/* Main function*/
+int		ft_pipex(t_cmd *cmds, char **env[]);
+
+/* String utils*/
+char	*ft_strcat(char *dest, char *src);
+void	ft_putstr_fd(char *s, int fd);
+char	*ft_strcpy(char *dest, char *src);
+
+/* Memory and error*/
+void	free_strings(char **str);
+void	error_string(char *argv);
+void	failed_exec(char *argv);
+char	**cmd_error(char *argv);
+void	error_syntax(char *argv);
+char	*error_redir(char *argv);
+
+int		path_exists(char *env[]);
+char	*correct_path(char *cmd, char *env[]);
+void	last_close(t_object *pipex);
+void	fire_up_pipeinator(t_object *pipex, t_cmd *cmds);
+int		handle_io_redirection(t_simple_cmd *cmd,
+			t_object *pipex);
+void	run_cmd(t_object *pipex, int i, t_cmd *cmds, char *env[]);
+void	child_process(t_object *pipex, int i, t_cmd *cmds, char *env[]);
+void	parent_process(t_object *pipex, int i);
+
+void	exec_external(t_cmd *cmds, char **args, char *env[]);
+
+// code handling
+void	handle_no_file(t_cmd *cmds, char *arg, char *env[], int exit_code);
+void	handle_cmd_error(t_cmd *cmds, char *arg, char *env[], int exit_code);
+#endif
